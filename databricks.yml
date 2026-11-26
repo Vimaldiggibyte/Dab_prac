@@ -1,30 +1,16 @@
-
 bundle:
   name: dab_project
-  uuid: 76c24924-5c43-43aa-ad83-91497b87d89c
 
 include:
-  - resources/*.yml
-
-artifacts:
-  python_artifact:
-    type: whl
-    build: uv build --wheel
+  - resources/sample_job.job.yml
 
 variables:
   catalog:
-    description: The catalog to use
+    default: main
   schema:
-    description: The schema to use
+    default: default
 
 targets:
   dev:
-    mode: development
     default: true
-
-    workspace:
-      host: https://dbc-77898766-a290.cloud.databricks.com
-
-    variables:
-      catalog: dab_prac_cat
-      schema: dab_schema
+    mode: development
