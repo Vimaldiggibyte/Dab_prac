@@ -1,23 +1,47 @@
+
 import argparse
-from databricks.sdk.runtime import spark
-from dab_project import taxis
+
+
+def build_table_name(catalog, schema, table):
+    return f"{catalog}.{schema}.{table}"
 
 
 def main():
-    # Process command-line arguments
-    parser = argparse.ArgumentParser(
-        description="Databricks job with catalog and schema parameters",
-    )
+    parser = argparse.ArgumentParser()
+
     parser.add_argument("--catalog", required=True)
     parser.add_argument("--schema", required=True)
+
     args = parser.parse_args()
 
-    # Set the default catalog and schema
-    spark.sql(f"USE CATALOG {args.catalog}")
-    spark.sql(f"USE SCHEMA {args.schema}")
+    catalog = args.catalog
+    schema = args.schema
 
-    # Example: just find all taxis from a sample catalog
-    taxis.find_all_taxis().show(5)
+    table_name = build_table_name(
+        catalog, schema, "employees"
+    )
+
+    print("Catalog:", catalog)
+    print("Schema:", schema)
+    print("Table:", table_name)
+
+    from pyspark.sql import SparkSession
+
+    spark = SparkSession.builder.getOrCreate()
+
+    data = [
+        (1, "Vimal"),
+        (2, "Rahul"),
+        (3, "Arun")
+    ]
+
+    df = spark.createDataFrame(
+        data, ["id", "name"]
+    )
+
+    df.write.mode("overwrite").saveAsTable(table_name)
+
+    print("Table created successfully!")
 
 
 if __name__ == "__main__":
